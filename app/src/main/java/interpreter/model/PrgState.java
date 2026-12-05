@@ -2,6 +2,7 @@ package interpreter.model;
 
 import java.io.BufferedReader;
 
+import interpreter.exceptions.StatementException;
 import interpreter.model.adt.IDictionary;
 import interpreter.model.adt.IList;
 import interpreter.model.adt.IStack;
@@ -14,6 +15,8 @@ import interpreter.model.value.StringValue;
 import interpreter.model.adt.IHeap;
 import interpreter.model.adt.MyHeap;
 import java.util.TreeMap;
+import interpreter.exceptions.MyException;
+import java.util.Optional;
 
 public class PrgState {
     private final IStack<IStmt> exeStack;
@@ -22,6 +25,8 @@ public class PrgState {
     private IDictionary<StringValue, BufferedReader> fileTable;
     private final IStmt originalProgram;
     private IHeap heap = new MyHeap();
+    private final int id;
+    private static int nextId = 1;
     
 
 
@@ -39,6 +44,7 @@ public class PrgState {
         this.originalProgram = program;
         this.fileTable = fileTable;
         this.heap = heap;
+        this.id = newId();
 
         exeStack.push(program);
     }
@@ -87,8 +93,30 @@ public class PrgState {
         return heap;
     }
 
+    public int getId() {
+        return id;
+    }
+
+    private static synchronized int newId() {
+        return nextId++;
+    }
+
+    public boolean isNotCompleted() {
+        return !exeStack.isEmpty();
+    }
+
+    public Optional<PrgState> oneStep() throws MyException {
+        if (exeStack.isEmpty()) {
+            throw new StatementException("program state stack is empty");
+        }
+
+        IStmt currentStatement = exeStack.pop();
+        return currentStatement.execute(this);
+    }
+
     public String toLogString() {
         var sb = new StringBuilder();
+        sb.append("Id: ").append(id).append('\n');
         sb.append("ExeStack:\n");
         exeStack.toList().forEach(s -> sb.append(s).append('\n'));
         sb.append("SymTable:\n");
@@ -106,7 +134,9 @@ public class PrgState {
 
     @Override
     public String toString() {
-        return "PrgState{" +
+        return "PrgState{"+
+                "id=" + id +
+                ", "+
                 "exeStack=" + exeStack +
                 ", symTable=" + symTable +
                 ", out=" + out +

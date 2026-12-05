@@ -1,5 +1,7 @@
 package interpreter.model.stmt;
 
+import java.util.Optional;
+
 import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
 import interpreter.model.exp.IExp;
@@ -9,7 +11,7 @@ import interpreter.exceptions.MyException;
 
 public record WhileStmt(IExp cond, IStmt body) implements IStmt { // S13
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
     // TODO: evaluate cond; not a BoolValue -> StatementException
     // true: push this, then push body; false: do nothing
     IValue condValue = cond.eval(state.getSymTable(), state.getHeap());
@@ -20,7 +22,7 @@ public record WhileStmt(IExp cond, IStmt body) implements IStmt { // S13
         state.getExeStack().push(this);
         state.getExeStack().push(body);
     }
-    return state;
+    return Optional.empty();
     }
 
     @Override 

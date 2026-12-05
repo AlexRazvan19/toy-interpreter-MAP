@@ -1,5 +1,7 @@
 package interpreter.model.stmt;
 
+import java.util.Optional;
+
 // TODO: WriteHeapStmt(String varName, IExp exp) – S12, toString "wH(…, …)"
 // check the variable, the address and the type, then heap.update(…)
 
@@ -12,7 +14,7 @@ import interpreter.model.value.RefValue;
 
 public record WriteHeapStmt(String varName, IExp exp) implements IStmt {
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
         var symTable = state.getSymTable();
         if (!symTable.isDefined(varName))
             throw new StatementException("wH: " + varName + " is not declared");
@@ -26,7 +28,7 @@ public record WriteHeapStmt(String varName, IExp exp) implements IStmt {
             throw new StatementException("wH: " + exp + " has type " + value.getType()
                 + ", expected " + ref.locationType());
         state.getHeap().update(ref.address(), value);
-        return state;
+        return Optional.empty();
     }
     @Override 
     public String toString() { 

@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class StatementTest {
     private static PrgState state(IStmt program) {
@@ -135,9 +136,9 @@ class StatementTest {
         PrgState state = state(new NopStmt());
         int outputSize = state.getOut().size();
 
-        PrgState result = new NopStmt().execute(state);
+        var result = new NopStmt().execute(state);
 
-        assertSame(state, result);
-        assertEquals(outputSize, result.getOut().size());
+        assertTrue(result.isEmpty());
+        assertEquals(outputSize, state.getOut().size());
     }
 }

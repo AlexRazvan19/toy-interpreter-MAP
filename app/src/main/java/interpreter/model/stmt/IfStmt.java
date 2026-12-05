@@ -1,5 +1,7 @@
 package interpreter.model.stmt;
 
+import java.util.Optional;
+
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
@@ -10,7 +12,7 @@ import interpreter.model.value.IValue;
 public record IfStmt(IExp cond,IStmt thenS,IStmt elseS) implements IStmt {
 
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
         IValue conditionValue = cond.eval(state.getSymTable(), state.getHeap());
 
         if (!(conditionValue instanceof BoolValue(boolean condition))) {
@@ -23,7 +25,7 @@ public record IfStmt(IExp cond,IStmt thenS,IStmt elseS) implements IStmt {
             state.getExeStack().push(elseS);
         }
 
-        return state;
+        return Optional.empty();
     }
 
     @Override

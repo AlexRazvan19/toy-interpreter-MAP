@@ -26,27 +26,41 @@ public class Repository implements IRepository {
     }
 
     @Override
-    public PrgState getCrtPrg() {
+    public List<PrgState> getPrgList() {
         if (programs.isEmpty()) {
             throw new IllegalStateException("repository contains no program states");
         }
 
-        return programs.get(0);
+        return List.copyOf(programs);
     }
 
-    public void addProgram(PrgState program) {
+    @Override 
+    public void setPrgList(List<PrgState> prgList) {
+        if (prgList == null) {
+            throw new IllegalArgumentException("program list cannot be null");
+        }
+
+        this.programs.clear();
+        this.programs.addAll(prgList);
+    }
+
+    /*public void addProgram(PrgState program) {
         if (program == null) {
             throw new IllegalArgumentException("program state cannot be null");
         }
 
         programs.add(program);
-    }
+    }*/
 
     @Override
-    public void logPrgStateExec() throws MyException {
-        try (var logFile = new PrintWriter(
-            new BufferedWriter(new FileWriter(logFilePath, true)))) { // append
-            logFile.println(getCrtPrg().toLogString());
+    public void logPrgStateExec(PrgState state) throws MyException {
+        if (state == null) {
+            throw new IllegalArgumentException("program state cannot be null");
+        }
+
+        try (var logFile = new BufferedWriter(new FileWriter(logFilePath, true))) {
+            logFile.write(state.toLogString());
+            logFile.newLine();
         } catch (IOException e) {
             throw new RepositoryException("cannot write the log file " + logFilePath
                 + ": " + e.getMessage());

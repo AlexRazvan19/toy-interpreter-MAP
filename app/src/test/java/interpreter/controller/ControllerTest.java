@@ -117,6 +117,16 @@ class ControllerTest {
     }
 
     @Test
+    void ex11ForkUpdatesTheSharedHeapButNotTheParentSymbolTable() throws MyException {
+        PrgState state = run(Examples.EX11);
+
+        assertEquals(new IntValue(32), state.getOut().get(0));
+        assertEquals(new IntValue(30), state.getOut().get(1));
+        assertEquals(new IntValue(32), state.getOut().get(2));
+        assertEquals(new IntValue(30), state.getOut().get(3));
+    }
+
+    @Test
     void logFileContainsTheFourSectionsInOrder() throws Exception {
         run(new Examples().getEx1());
 

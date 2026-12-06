@@ -9,12 +9,12 @@ public class MyDictionary<K, V> implements IDictionary<K, V> {
     private final Map<K, V> dictionary = new HashMap<>();
 
     @Override
-    public boolean isDefined(K key) {
+    public synchronized boolean isDefined(K key) {
         return dictionary.containsKey(key);
     }
 
     @Override
-    public V lookup(K key) throws ADTException {
+    public synchronized V lookup(K key) throws ADTException {
         if (!dictionary.containsKey(key)) {
             throw new ADTException("key does not exist: " + key);
         }
@@ -23,12 +23,12 @@ public class MyDictionary<K, V> implements IDictionary<K, V> {
     }
 
     @Override
-    public void put(K key, V value) {
+    public synchronized void put(K key, V value) {
         dictionary.put(key, value);
     }
 
     @Override
-    public void update(K key, V value) throws ADTException {
+    public synchronized void update(K key, V value) throws ADTException {
         if (!dictionary.containsKey(key)) {
             throw new ADTException("key does not exist: " + key);
         }
@@ -37,7 +37,7 @@ public class MyDictionary<K, V> implements IDictionary<K, V> {
     }
 
     @Override 
-    public void remove(K key) throws ADTException {
+    public synchronized void remove(K key) throws ADTException {
         if (!dictionary.containsKey(key)){
             throw new ADTException("key does not exist: " + key);
         }
@@ -45,7 +45,7 @@ public class MyDictionary<K, V> implements IDictionary<K, V> {
     }
 
     @Override 
-    public IDictionary<K, V> copy() {
+    public synchronized IDictionary<K, V> copy() {
         MyDictionary<K, V> copy = new MyDictionary<>();
         for (Map.Entry<K, V> entry : dictionary.entrySet()) {
             copy.put(entry.getKey(), entry.getValue());
@@ -54,12 +54,12 @@ public class MyDictionary<K, V> implements IDictionary<K, V> {
     }
     
     @Override
-    public Map<K, V> toMap() {
+    public synchronized Map<K, V> toMap() {
         return new HashMap<>(dictionary);
     }
 
     @Override
-    public String toString() {
+    public synchronized String toString() {
         return dictionary.toString();
     }
 }

@@ -12,9 +12,10 @@ public record ForkStmt(IStmt stmt) implements IStmt { // S14
         PrgState child = new PrgState(new MyStack<>(),
         state.getSymTable().copy(), // a copy: not shared
         state.getOut(), // shared
+        stmt, // the program of the child
         state.getFileTable(), // shared
-        state.getHeap(), // shared
-        stmt); // the program of the child
+        state.getHeap() // shared
+        ); 
         return Optional.of(child);
     }
 

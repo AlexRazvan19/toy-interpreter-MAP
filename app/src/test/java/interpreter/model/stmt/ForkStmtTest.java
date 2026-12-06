@@ -23,6 +23,7 @@ class ForkStmtTest {
 
         assertNotEquals(parent.getId(), child.getId());
         assertSame(parent.getHeap(), child.getHeap()); // shared
+        assertSame(parent.getFileTable(), child.getFileTable()); // shared
         assertSame(parent.getOut(), child.getOut()); // shared
         assertNotSame(parent.getSymTable(), child.getSymTable()); // a copy
 

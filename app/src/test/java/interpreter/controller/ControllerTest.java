@@ -6,7 +6,9 @@ import interpreter.model.adt.MyDictionary;
 import interpreter.model.adt.MyHeap;
 import interpreter.model.adt.MyList;
 import interpreter.model.adt.MyStack;
+import interpreter.model.stmt.ForkStmt;
 import interpreter.model.stmt.IStmt;
+import interpreter.model.stmt.NopStmt;
 import interpreter.model.value.IntValue;
 import interpreter.model.type.IntType;
 import interpreter.model.type.RefType;
@@ -18,6 +20,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -124,6 +127,36 @@ class ControllerTest {
         assertEquals(new IntValue(30), state.getOut().get(1));
         assertEquals(new IntValue(32), state.getOut().get(2));
         assertEquals(new IntValue(30), state.getOut().get(3));
+    }
+
+    @Test
+    void removeCompletedPrgKeepsOnlyRunningStates() throws MyException {
+        PrgState running = PrgState.of(new NopStmt());
+        PrgState completed = PrgState.of(new NopStmt());
+        completed.getExeStack().pop();
+        Controller controller = new Controller(new Repository(running));
+
+        assertEquals(
+                List.of(running),
+                controller.removeCompletedPrg(List.of(running, completed))
+        );
+    }
+
+    @Test
+    void garbageCollectorKeepsHeapLocationReachableOnlyFromChildState()
+            throws MyException {
+        PrgState parent = PrgState.of(new NopStmt());
+        PrgState child = new ForkStmt(new NopStmt())
+                .execute(parent)
+                .orElseThrow();
+        int address = parent.getHeap().allocate(new IntValue(42));
+        child.getSymTable().put("childRef", new RefValue(address, new IntType()));
+        var repo = new Repository(parent, dir.resolve("child-gc.log").toString());
+        repo.setPrgList(List.of(parent, child));
+
+        new Controller(repo).allStep();
+
+        assertEquals(new IntValue(42), parent.getHeap().get(address));
     }
 
     @Test
